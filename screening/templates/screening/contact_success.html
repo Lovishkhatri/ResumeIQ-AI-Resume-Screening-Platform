@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Sent</title>
+    <link rel="stylesheet" href="{% static 'screening/css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'screening/css/modern.css' %}">
+</head>
+<body>
+    <div class="page page-success">
+        <div class="success-card">
+            <div class="success-icon">✓</div>
+            <h2 style="margin: 0 0 8px;">Thanks for reaching out</h2>
+            <p style="margin: 0 0 16px; color: var(--muted);">Your message has been captured successfully. We will be in touch shortly.</p>
+            <a href="/contact/" class="btn-primary">Back to contact form</a>
+        </div>
+    </div>
+    <script src="{% static 'screening/js/app.js' %}"></script>
+</html>

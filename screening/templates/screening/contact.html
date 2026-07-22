@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Get in touch with the ResumeIQ team to refine your hiring workflow.">
+    <title>Contact ResumeIQ</title>
+    <link rel="stylesheet" href="{% static 'screening/css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'screening/css/modern.css' %}">
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('resumeiq-theme');
+                const theme = savedTheme || 'light';
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (error) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+</head>
+<body>
+    <div class="page page-contact">
+        <div class="glass-card contact-shell">
+            <div class="contact-hero">
+                <div class="eyebrow">Contact</div>
+                <h1>Let’s build a better screening workflow.</h1>
+                <p>Tell us what you need, and we’ll help you refine the recruiting experience with an elegant, reliable process.</p>
+            </div>
+            <form class="contact-form" method="post">
+                {% csrf_token %}
+                <label>Name</label>
+                <input type="text" name="name" required>
+                <label>Email</label>
+                <input type="email" name="email" required>
+                <label>Subject</label>
+                <input type="text" name="subject" required>
+                <label>Message</label>
+                <textarea name="message" required></textarea>
+                <button type="submit" class="btn-pill btn-primary">Send message</button>
+            </form>
+        </div>
+    </div>
+    <script src="{% static 'screening/js/app.js' %}"></script>
+</body>
+</html>

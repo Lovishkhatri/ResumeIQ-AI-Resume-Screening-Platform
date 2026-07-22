@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screening History</title>
+    <link rel="stylesheet" href="{% static 'screening/css/app.css' %}">
+</head>
+<body>
+    <div class="page page-history">
+        <div class="glass-card history-card">
+            <div class="history-header">
+                <div>
+                    <div class="eyebrow">🗂 History</div>
+                    <h2>Screening History</h2>
+                </div>
+                <div class="history-actions">
+                    <a class="btn-secondary" href="{% url 'dashboard' %}">Dashboard</a>
+                    <a class="btn-primary" href="/">Back to screening</a>
+                </div>
+            </div>
+
+            <form class="history-toolbar" method="get">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search candidate or file">
+                <select name="status">
+                    <option value="" {% if not status_filter %}selected{% endif %}>All</option>
+                    <option value="suitable" {% if status_filter == 'suitable' %}selected{% endif %}>Suitable</option>
+                    <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+                <button class="btn-primary" type="submit">Search</button>
+            </form>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Resume File</th>
+                            <th>Match</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in page_obj %}
+                        <tr>
+                            <td>{{ item.candidate_name }}</td>
+                            <td>{{ item.resume_file_name }}</td>
+                            <td>{{ item.match_score }}%</td>
+                            <td>
+                                {% if item.is_suitable %}
+                                    <span class="badge suitable">Suitable</span>
+                                {% else %}
+                                    <span class="badge not-suitable">Rejected</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.created_at|date:"M d, Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5">No screenings yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if page_obj.has_other_pages %}
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Previous</a>
+                {% endif %}
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Next</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

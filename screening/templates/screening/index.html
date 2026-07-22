@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ResumeIQ helps recruiting teams screen resumes quickly with a professional, premium experience.">
+    <title>ResumeIQ – AI Resume Screening Platform</title>
+    <link rel="stylesheet" href="{% static 'screening/css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'screening/css/modern.css' %}">
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('resumeiq-theme');
+                const theme = savedTheme || 'light';
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (error) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+</head>
+<body>
+    <div class="page page-home">
+        <header class="topbar">
+            <a href="/" class="brand">
+                <span class="brand-mark">R</span>
+                <span class="brand-copy">
+                    <strong>ResumeIQ</strong>
+                    <small>AI Resume Screening Platform</small>
+                </span>
+            </a>
+            <nav class="topnav" aria-label="Primary navigation">
+                <a href="#features">Features</a>
+                <a href="#workflow">Workflow</a>
+                <a href="{% url 'contact' %}">Contact</a>
+            </nav>
+            <div class="topbar-actions">
+                <button class="theme-toggle" type="button" aria-label="Toggle color theme">
+                    <span class="theme-toggle__icon" aria-hidden="true">☀</span>
+                    <span class="theme-toggle__label">Light</span>
+                </button>
+                <a href="#upload" class="btn-pill btn-primary">Try Screening</a>
+            </div>
+        </header>
+
+        <main class="hero-shell">
+            <section class="hero">
+                <div class="hero-copy">
+                    <div class="eyebrow">Recruiting intelligence</div>
+                    <h1>Find the right talent with confidence.</h1>
+                    <p>Upload a resume and compare it with the job description using machine learning powered resume screening.</p>
+                    <div class="feature-pills">
+                        <span class="feature-pill">AI Matching</span>
+                        <span class="feature-pill">Instant Results</span>
+                        <span class="feature-pill">Secure Processing</span>
+                    </div>
+                    <div class="hero-actions">
+                        <a href="#upload" class="btn-pill btn-primary">Try screening</a>
+                        <a href="{% url 'contact' %}" class="btn-pill btn-secondary">Contact us</a>
+                    </div>
+                </div>
+
+                <div class="hero-panel" id="upload">
+                    <div class="hero-panel-card">
+                        <div class="panel-head">
+                            <div>
+                                <div class="eyebrow">Screening workspace</div>
+                                <h2>Review candidate fit in minutes</h2>
+                            </div>
+                        </div>
+
+                        <form class="screening-form" method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <div class="form-grid">
+                                {{ form.as_p }}
+                            </div>
+                            <div class="upload-surface" role="button" tabindex="0" aria-label="Choose a resume file">
+                                <div class="icon-badge">↗</div>
+                                <strong data-upload-label>Drag &amp; drop your resume here</strong>
+                                <span>or click to browse</span>
+                            </div>
+                            <input type="submit" value="Screen Resume" class="btn-pill btn-primary">
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section id="features" class="section-card feature-grid">
+                <article class="feature-card">
+                    <div class="icon-badge">✦</div>
+                    <h3>Fast evaluation</h3>
+                    <p>Review candidate relevance in seconds with a streamlined screening experience.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="icon-badge">◎</div>
+                    <h3>Clear scoring</h3>
+                    <p>Every submission produces a transparent match score and easy recommendation.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="icon-badge">⬢</div>
+                    <h3>Structured workflow</h3>
+                    <p>Design your hiring process around clean input, helpful insights, and next steps.</p>
+                </article>
+            </section>
+
+            <section id="workflow" class="workflow-section">
+                <div class="section-heading">
+                    <div class="eyebrow">Workflow</div>
+                    <h2>Structured for decisive hiring teams</h2>
+                </div>
+                <div class="workflow-grid">
+                    <article class="workflow-card">
+                        <h3>1. Describe the role</h3>
+                        <p>Paste the job description so the system can evaluate the candidate against the right criteria.</p>
+                    </article>
+                    <article class="workflow-card">
+                        <h3>2. Upload resume</h3>
+                        <p>Drop in a PDF and let the app extract text automatically.</p>
+                    </article>
+                    <article class="workflow-card">
+                        <h3>3. Review result</h3>
+                        <p>Get a polished match score and a smart recommendation without leaving the page.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="tech-strip" aria-label="Technology stack">
+                <span>Powered by</span>
+                <div class="tech-chip">Python</div>
+                <div class="tech-chip">Django</div>
+                <div class="tech-chip">Scikit-learn</div>
+                <div class="tech-chip">TF-IDF</div>
+                <div class="tech-chip">Cosine Similarity</div>
+                <div class="tech-chip">SQLite</div>
+            </section>
+
+            {% if match %}
+                <div class="result-card" aria-live="polite">
+                    <div class="result-header">
+                        <div>
+                            <div class="eyebrow">📊 Result Dashboard</div>
+                            <h3>Candidate fit overview</h3>
+                        </div>
+                        <div class="badge {% if is_suitable %}suitable{% else %}not-suitable{% endif %}">
+                            <span class="badge-dot"></span>
+                            {% if is_suitable %}Suitable{% else %}Not Suitable{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="result-grid">
+                        <div class="score-panel">
+                            <div class="score-ring" data-score-ring data-score="{{ match }}">
+                                <div class="score-ring__inner">
+                                    <span>{{ match }}%</span>
+                                    <small>overall match</small>
+                                </div>
+                            </div>
+                            <div class="score-caption">
+                                <div class="confidence-pill">
+                                    {% if match >= 80 %}High confidence{% elif match >= 60 %}Medium confidence{% else %}Low confidence{% endif %}
+                                </div>
+                                <p>Powered by the existing TF-IDF and cosine similarity pipeline.</p>
+                            </div>
+                        </div>
+
+                        <div class="result-info">
+                            <div class="result-metrics">
+                                <div class="result-stat">
+                                    <span>Threshold</span>
+                                    <strong>60%</strong>
+                                </div>
+                                <div class="result-stat">
+                                    <span>Confidence</span>
+                                    <strong>{% if match >= 80 %}High{% elif match >= 60 %}Medium{% else %}Low{% endif %}</strong>
+                                </div>
+                                <div class="result-stat">
+                                    <span>Overall Match</span>
+                                    <strong>{{ match }}%</strong>
+                                </div>
+                            </div>
+
+                            <div class="recommendation-card">
+                                <div class="card-head">
+                                    <h4>Recommendation</h4>
+                                    <span class="pill">AI insight</span>
+                                </div>
+                                <p>{% if is_suitable %}This candidate aligns well with the provided role description and appears to be a strong fit.{% else %}This candidate currently shows a weaker match against the described role, so a follow-up review may be beneficial.{% endif %}</p>
+                                {% if result_id %}
+                                    <a href="{% url 'download_report' result_id %}" class="btn-pill btn-primary" style="margin-top: 12px;">Download Report</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <article class="dashboard-card">
+                            <div class="card-head">
+                                <h4>Matched Skills</h4>
+                                <span class="pill">Live</span>
+                            </div>
+                            <ul class="pill-list">
+                                {% for skill in matched_skills %}
+                                    <li>{{ skill }}</li>
+                                {% empty %}
+                                    <li>No matching skills detected</li>
+                                {% endfor %}
+                            </ul>
+                        </article>
+
+                        <article class="dashboard-card">
+                            <div class="card-head">
+                                <h4>Missing Skills</h4>
+                                <span class="pill">Live</span>
+                            </div>
+                            <ul class="pill-list muted-list">
+                                {% for skill in missing_skills %}
+                                    <li>{{ skill }}</li>
+                                {% empty %}
+                                    <li>No missing skills detected</li>
+                                {% endfor %}
+                            </ul>
+                        </article>
+
+                        <article class="dashboard-card">
+                            <div class="card-head">
+                                <h4>Detected Skills</h4>
+                                <span class="pill">Live</span>
+                            </div>
+                            <ul class="pill-list">
+                                {% for skill in detected_skills %}
+                                    <li>{{ skill }}</li>
+                                {% empty %}
+                                    <li>No detected skills found</li>
+                                {% endfor %}
+                            </ul>
+                        </article>
+
+                        <article class="dashboard-card">
+                            <div class="card-head">
+                                <h4>Resume Statistics</h4>
+                                <span class="pill">Live</span>
+                            </div>
+                            <ul class="stat-list">
+                                <li><span>Analysis Engine</span><strong>TF-IDF + Cosine Similarity</strong></li>
+                                <li><span>Resume Input</span><strong>PDF / DOCX / TXT extracted</strong></li>
+                                <li><span>Status</span><strong>{% if is_suitable %}Suitable{% else %}Not Suitable{% endif %}</strong></li>
+                            </ul>
+                        </article>
+
+                        <article class="dashboard-card">
+                            <div class="card-head">
+                                <h4>AI Summary</h4>
+                                <span class="pill">Rule-based</span>
+                            </div>
+                            <p class="summary-text">{{ analysis_feedback.summary }}</p>
+                            <ul class="stat-list">
+                                <li><span>Interview Recommendation</span><strong>{{ analysis_feedback.interview_recommendation }}</strong></li>
+                                <li><span>Hiring Recommendation</span><strong>{{ analysis_feedback.hiring_recommendation }}</strong></li>
+                                <li><span>Confidence Level</span><strong>{{ analysis_feedback.confidence_level }}</strong></li>
+                            </ul>
+                        </article>
+
+                        <article class="dashboard-card wide-card">
+                            <div class="card-head">
+                                <h4>Analysis Feedback</h4>
+                                <span class="pill">Deterministic</span>
+                            </div>
+                            <div class="progress-list">
+                                <div class="progress-row">
+                                    <div class="progress-label">Strengths</div>
+                                    <div class="progress-bar"><span style="--value: 100%;"></span></div>
+                                    <strong>Rule-based</strong>
+                                </div>
+                                <div class="progress-row">
+                                    <div class="progress-label">Weaknesses</div>
+                                    <div class="progress-bar"><span style="--value: 100%;"></span></div>
+                                    <strong>Rule-based</strong>
+                                </div>
+                                <div class="progress-row">
+                                    <div class="progress-label">Improvements</div>
+                                    <div class="progress-bar"><span style="--value: 100%;"></span></div>
+                                    <strong>Rule-based</strong>
+                                </div>
+                            </div>
+                            <div class="dashboard-grid" style="margin-top: 16px;">
+                                <div class="dashboard-card">
+                                    <h4>Strengths</h4>
+                                    <ul class="pill-list">
+                                        {% for point in analysis_feedback.strengths %}
+                                            <li>{{ point }}</li>
+                                        {% empty %}
+                                            <li>No strengths detected</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                <div class="dashboard-card">
+                                    <h4>Weaknesses</h4>
+                                    <ul class="pill-list muted-list">
+                                        {% for point in analysis_feedback.weaknesses %}
+                                            <li>{{ point }}</li>
+                                        {% empty %}
+                                            <li>No weaknesses detected</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                <div class="dashboard-card">
+                                    <h4>Suggested Improvements</h4>
+                                    <ul class="pill-list">
+                                        {% for point in analysis_feedback.improvements %}
+                                            <li>{{ point }}</li>
+                                        {% empty %}
+                                            <li>No suggestions available</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                <div class="dashboard-card">
+                                    <h4>Career Suggestions</h4>
+                                    <ul class="pill-list">
+                                        {% for point in analysis_feedback.career_suggestions %}
+                                            <li>{{ point }}</li>
+                                        {% empty %}
+                                            <li>No career suggestions available</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            {% endif %}
+        </main>
+
+        <footer class="footer">Built for modern recruiting teams with a calm, professional experience.</footer>
+    </div>
+
+    <script src="{% static 'screening/js/app.js' %}"></script>
+</body>
+</html>

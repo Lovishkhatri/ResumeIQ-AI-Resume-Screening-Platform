@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{% static 'screening/css/app.css' %}">
+</head>
+<body>
+    <div class="page page-dashboard">
+        <div class="glass-card dashboard-card">
+            <div class="history-header">
+                <div>
+                    <div class="eyebrow">📈 Dashboard</div>
+                    <h2>Screening Dashboard</h2>
+                </div>
+                <div class="history-actions">
+                    <a class="btn-secondary" href="{% url 'history' %}">History</a>
+                    <a class="btn-primary" href="/">Back to screening</a>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <span>Total Screenings</span>
+                    <strong>{{ total_screenings }}</strong>
+                </div>
+                <div class="stat-box">
+                    <span>Suitable Candidates</span>
+                    <strong>{{ suitable_candidates }}</strong>
+                </div>
+                <div class="stat-box">
+                    <span>Rejected Candidates</span>
+                    <strong>{{ rejected_candidates }}</strong>
+                </div>
+                <div class="stat-box">
+                    <span>Average Match Score</span>
+                    <strong>{{ average_match_score }}%</strong>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <article class="chart-card">
+                    <h3>Daily Screenings</h3>
+                    <canvas id="dailyChart"></canvas>
+                </article>
+                <article class="chart-card">
+                    <h3>Suitable vs Rejected</h3>
+                    <canvas id="suitabilityChart"></canvas>
+                </article>
+                <article class="chart-card">
+                    <h3>Average Match Score</h3>
+                    <div class="score-visual">
+                        <strong>{{ average_match_score }}%</strong>
+                        <p>Average candidate fit across all screenings.</p>
+                    </div>
+                </article>
+                <article class="chart-card">
+                    <h3>Top Skills</h3>
+                    <canvas id="skillsChart"></canvas>
+                </article>
+            </div>
+
+            <div class="recent-card">
+                <h3>Recent Activity</h3>
+                <ul>
+                    {% for item in recent_screenings %}
+                        <li>
+                            <span>{{ item.candidate_name }}</span>
+                            <strong>{{ item.match_score }}%</strong>
+                        </li>
+                    {% empty %}
+                        <li>No recent screenings yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const dailyChart = new Chart(document.getElementById('dailyChart'), {
+            type: 'line',
+            data: {
+                labels: {{ daily_labels|safe }},
+                datasets: [{
+                    label: 'Screenings',
+                    data: {{ daily_values|safe }},
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+
+        new Chart(document.getElementById('suitabilityChart'), {
+            type: 'doughnut',
+            data: {
+                labels: {{ suitability_labels|safe }},
+                datasets: [{
+                    data: {{ suitability_values|safe }},
+                    backgroundColor: ['#10b981', '#ef4444']
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        new Chart(document.getElementById('skillsChart'), {
+            type: 'bar',
+            data: {
+                labels: {{ skill_labels|safe }},
+                datasets: [{
+                    label: 'Detected',
+                    data: {{ skill_values|safe }},
+                    backgroundColor: '#3b82f6'
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+    </script>
+</body>
+</html>
